@@ -4,7 +4,7 @@
   --txt:#E9EFF8; --muted:#8698AE; --dim:#5C6B7F;
   --teal:#2BD4B0; --blue:#4C8DFF;
   --ed:#35D07F; --ncr:#F2C55C; --et:#FF5C6C;
-  --max:1360px;
+  --max:1360px; --font-sans:'Noto Sans Arabic'; --font-display:'Noto Kufi Arabic';
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:var(--bg);color:var(--txt);-webkit-font-smoothing:antialiased}

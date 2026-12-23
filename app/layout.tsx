@@ -1,22 +1,9 @@
 import type { Metadata, Viewport } from 'next';
-import { Noto_Sans_Arabic, Noto_Kufi_Arabic } from 'next/font/google';
 import './globals.css';
 import { LangProvider } from '@/components/LangProvider';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 
-const sans = Noto_Sans_Arabic({
-  subsets: ['arabic', 'latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-sans',
-  display: 'swap',
-});
-const display = Noto_Kufi_Arabic({
-  subsets: ['arabic', 'latin'],
-  weight: ['500', '600', '700'],
-  variable: '--font-display',
-  display: 'swap',
-});
 
 export const metadata: Metadata = {
   title: 'NeuroSeg — تقسيم أورام المخ',
@@ -31,7 +18,15 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" className={`${sans.variable} ${display.variable}`}>
+    <html lang="ar" dir="rtl">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@500;600;700&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap"
+          rel="stylesheet"
+        />
+      </head>
       <body>
         <LangProvider>
           <Header />
