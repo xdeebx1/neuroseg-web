@@ -40,15 +40,35 @@ export default function NewCasePage() {
       return;
     }
     setStatus('running');
-    setMessage('');
-    const form = new FormData();
-    SLOTS.forEach((s) => form.append(s.key, files[s.key] as File));
-    if (caseId.trim()) form.append('case_id', caseId.trim());
-    if (notes.trim()) form.append('notes', notes.trim());
-    form.append('has_ground_truth', String(gt));
+    setMessage(lang === 'ar' ? 'جارٍ رفع الملفات…' : 'Uploading the files…');
 
     try {
-      const res = await fetch('/api/segment', { method: 'POST', body: form });
+      // one request per file: a single request with all four can exceed the host's body limit
+      const paths: Record<string, string> = {};
+      for (const s of SLOTS) {
+        const body = new FormData();
+        body.append('file', files[s.key] as File);
+        const up = await fetch('/api/upload', { method: 'POST', body });
+        const upData = await up.json().catch(() => ({}));
+        if (up.status === 503) {
+          setStatus('offline');
+          setMessage(t.newPage.offline);
+          return;
+        }
+        if (!up.ok || !upData.path) {
+          setStatus('error');
+          setMessage(upData?.message || upData?.error || `HTTP ${up.status}`);
+          return;
+        }
+        paths[s.key] = upData.path;
+      }
+
+      setMessage(lang === 'ar' ? 'جارٍ تشغيل الموديل…' : 'Running the model…');
+      const res = await fetch('/api/segment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ files: paths, case_id: caseId.trim() || undefined }),
+      });
       const data = await res.json().catch(() => ({}));
       if (res.status === 503) {
         setStatus('offline');
@@ -61,7 +81,18 @@ export default function NewCasePage() {
         return;
       }
       setStatus('idle');
-      setMessage(JSON.stringify(data));
+      const v = data?.volumes_cm3;
+      const s = data?.scores;
+      const lines = [
+        `${data?.case_id ?? ''} · ${data?.seconds ?? '?'} s · ${data?.device ?? ''}`,
+        v ? `whole tumour ${v.wt} cm³ · core ${v.tc} cm³ · enhancing ${v.et} cm³` : '',
+        s
+          ? `Dice  WT ${s.wt.dice} · TC ${s.tc.dice} · ET ${s.et.dice}`
+          : lang === 'ar'
+            ? 'أضف القناع المرجعي (ground truth) لحساب Dice'
+            : 'add the reference mask to score Dice',
+      ].filter(Boolean);
+      setMessage(lines.join('\n'));
     } catch (err) {
       setStatus('error');
       setMessage(err instanceof Error ? err.message : 'Request failed');
@@ -173,7 +204,7 @@ export default function NewCasePage() {
           </div>
 
           {(status === 'error' || status === 'offline' || (status === 'idle' && message)) && (
-            <div className={`notice${status === 'offline' ? '' : ' err'}`} style={{ marginTop: 12 }}>
+            <div className={`notice${status === 'offline' ? '' : ' err'}`} style={{ marginTop: 12, whiteSpace: 'pre-line' }}>
               {message || t.newPage.offline}
             </div>
           )}
