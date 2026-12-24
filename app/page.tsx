@@ -66,7 +66,7 @@ export default function HomePage() {
         <div className="card stat">
           <div className="lab">{t.stats.time}</div>
           <div className="val mono">{lang === 'ar' ? '١٫٥' : '1.5'}<small>{t.sec}</small></div>
-          <div className="sub">GPU T4</div>
+          <div className="sub">Kaggle T4</div>
         </div>
       </div>
 
