@@ -80,6 +80,10 @@ export default function NewCasePage() {
 
       <div className="grid2">
         <section>
+          <div className="notice" style={{ marginTop: 16 }}>
+            <b>{t.newPage.warnTitle}.</b> {t.newPage.warnBody}
+          </div>
+
           {connected === false && (
             <div className="notice" style={{ marginTop: 16 }}>
               <b>{t.newPage.offlineTitle}.</b> {t.newPage.offlineBody}{' '}
