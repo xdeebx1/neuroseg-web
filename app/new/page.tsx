@@ -18,6 +18,7 @@ export default function NewCasePage() {
   const [caseId, setCaseId] = useState('');
   const [notes, setNotes] = useState('');
   const [gt, setGt] = useState(false);
+  const [gtFile, setGtFile] = useState<File | null>(null);
   const [connected, setConnected] = useState<boolean | null>(null);
   const [status, setStatus] = useState<'idle' | 'running' | 'error' | 'offline'>('idle');
   const [message, setMessage] = useState('');
@@ -61,6 +62,14 @@ export default function NewCasePage() {
           return;
         }
         paths[s.key] = upData.path;
+      }
+
+      if (gt && gtFile) {
+        const body = new FormData();
+        body.append('file', gtFile);
+        const up = await fetch('/api/upload', { method: 'POST', body });
+        const upData = await up.json().catch(() => ({}));
+        if (up.ok && upData.path) paths.gt = upData.path;
       }
 
       setMessage(lang === 'ar' ? 'جارٍ تشغيل الموديل…' : 'Running the model…');
@@ -191,6 +200,19 @@ export default function NewCasePage() {
               <input type="checkbox" checked={gt} onChange={(e) => setGt(e.target.checked)} />
               {t.newPage.gt}
             </label>
+            {gt && (
+              <div className="slot" style={{ marginTop: 10 }}>
+                <input
+                  type="file"
+                  accept=".nii,.gz,application/gzip"
+                  onChange={(e) => setGtFile(e.target.files?.[0] ?? null)}
+                  style={{ color: 'var(--dim)', fontSize: 12.5 }}
+                />
+                <div className="ssub" style={{ marginTop: 6 }}>
+                  {gtFile ? gtFile.name : lang === 'ar' ? 'ارفع القناع المرجعي (.nii.gz)' : 'add the reference mask (.nii.gz)'}
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="runbar">
